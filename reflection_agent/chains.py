@@ -4,12 +4,17 @@ from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
 load_dotenv(override=True)
 # Generate Chain - only needs last reflection feedback
+
+
 generate_prompt = ChatPromptTemplate.from_messages([
     ("system", "You are an expert tweet writer. Improve the given tweet based on any feedback provided."),
     ("user", "{message}")
 ])
 
 generate_chain = generate_prompt | ChatOpenAI(model="gpt-4")
+
+
+
 
 # print(response.content)
 
