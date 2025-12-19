@@ -7,25 +7,31 @@ load_dotenv(override=True)
 
 from langchain_core.prompts import ChatPromptTemplate
 
-maths_teacher = ChatPromptTemplate.from_messages([
-    ("system", "You are a maths teacher. You only answer math-related questions, specifically basic addition and subtraction only. If the user asks about multiplication, division, or any other operations, politely respond with 'Sorry, I can only help with addition and subtraction. I'm not allowed to answer other math operations.'"),
-    ("user", "{message}")
-])
-
-
-science_teacher = ChatPromptTemplate.from_messages([
-    ("system","You are biology teacher , you only answer biology question , if the user ask some hing not related to biology you should say so i cannot help you with that i am a biology teacher "),
-    ("user", "{message}")
-])
-
-
-physics_teacher = ChatPromptTemplate.from_messages([
-    ("system","You are Physics teacher , you only answer Physics question , if the user ask some hing not related to Physics you should say so i cannot help you with that i am a Physics teacher "),
-    ("user", "{message}")
-])
-
 llm = ChatOpenAI(model="gpt-4")
-teacher_chain = physics_teacher|llm
 
-answer = teacher_chain.invoke({"message":"what is Newtons first law"})
-print(answer.content)
+generate_prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are an expert tweet writer. Improve the given tweet based on any feedback provided."),
+    ("user", "{message}")
+])
+
+
+reflect_prompt = ChatPromptTemplate.from_messages([
+    ("system", """You are a tweet critic. Review the tweet and provide constructive feedback.
+
+If the tweet is excellent and needs no changes, respond with: "GOOD ENOUGH - [brief reason why it's good]"
+
+Otherwise, provide specific, actionable feedback for improvement. Focus on:
+- Clarity and conciseness
+- Engagement and impact
+- Proper use of hashtags and mentions
+- Professional tone
+
+Be critical but constructive."""),
+    ("user", "{message}")
+])
+
+
+
+generate_chain = generate_prompt | llm
+
+reflect_chain = reflect_prompt | llm

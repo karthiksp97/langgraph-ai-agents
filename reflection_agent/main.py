@@ -12,19 +12,17 @@ GENERATE = "generate"
 # ---- STATE MODEL ----
 class GraphState(dict):
     messages: List[BaseMessage]
+    iteration: int = 0
 
 
 # ---- NODES ----
 def generation_node(state: GraphState):
-
-
     state["iteration"] = state.get("iteration", 0) + 1
     response = generate_chain.invoke({"message": state["messages"]})
     return {"messages": state["messages"] + [response], "iteration": state["iteration"]}
 
 
 def reflection_node(state: GraphState):
-
     state["iteration"] = state.get("iteration", 0) + 1
     feedback = reflect_chain.invoke({"message": state["messages"]})
     return {"messages": state["messages"] + [HumanMessage(content=feedback.content)], "iteration": state["iteration"]}
@@ -82,6 +80,7 @@ builder.add_edge(REFLECT, GENERATE)
 graph = builder.compile()
 print("--------------------------")
 print(graph.get_graph().draw_mermaid())
+print(graph.get_graph().draw_ascii())
 print("--------------------------")
 
 # ---- TEST ----
